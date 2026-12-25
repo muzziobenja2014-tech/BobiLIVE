@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BobiLIVE</title>
+
+  <!-- Favicon: B verde retro estilo Kick -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f0f0f'/%3E%3Cpath fill='%2300ff00' d='M8 4h10l4 4v5l-3 3 3 3v6l-4 4H8z'/%3E%3Cpath fill='%230f0f0f' d='M12 8h5l1 1v3l-1 1h-5zM12 17h6l1 1v3l-1 1h-6z'/%3E%3C/svg%3E" />
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0f0f0f;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 16px;
+      color: #53fc18;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      display: flex;
+      flex: 1;
+      max-width: 420px;
+      gap: 6px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 4px;
+      border: 1px solid #333;
+      background: #0f0f0f;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      border-color: #53fc18;
+    }
+
+    .search-box button {
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: none;
+      background: #53fc18;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #888;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .player-area {
+      flex: 1;
+      display: flex;
+      min-width: 0;
+      background: #000;
+    }
+
+    .player-frame {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: none;
+    }
+
+    .player-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #555;
+    }
+
+    .empty-state h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+    }
+
+    .chat-area {
+      width: 340px;
+      flex-shrink: 0;
+      background: #1a1a1a;
+      border-left: 1px solid #2a2a2a;
+      display: none;
+      flex-direction: column;
+    }
+
+    .chat-area iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      display: block;
+    }
+
+    .chat-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 13px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    footer {
+      padding: 6px 14px;
+      background: #1a1a1a;
+      border-top: 1px solid #2a2a2a;
+      font-size: 11px;
+      color: #666;
+      display: flex;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    footer a {
+      color: #53fc18;
+      text-decoration: none;
+    }
+
+    @media (max-width: 860px) {
+      main { flex-direction: column; }
+      .chat-area {
+        width: 100%;
+        height: 45%;
+        border-left: none;
+        border-top: 1px solid #2a2a2a;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">BobiLIVE</div>
+    <div class="search-box">
+      <input
+        type="text"
+        id="channelInput"
+        placeholder="Canal de Kick (ej: xqc)"
+        autocomplete="off"
+      />
+      <button onclick="loadChannel()">Ver</button>
+    </div>
+    <div class="status" id="status">Sin canal</div>
+  </header>
+
+  <main>
+    <div class="player-area">
+      <div class="player-frame" id="playerFrame">
+        <iframe
+          id="kickPlayer"
+          allowfullscreen="true"
+          scrolling="no"
+          frameborder="0"
+        ></iframe>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <h2>Escribe un canal arriba</h2>
+        <p>El reproductor y el chat se cargarán sin recargar la página</p>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="chat-empty" id="chatEmpty">Carga un canal para ver el chat</div>
+      <iframe
+        id="kickChat"
+        allowfullscreen="true"
+        scrolling="no"
+        frameborder="0"
+        style="display:none"
+      ></iframe>
+    </div>
+  </main>
+
+  <footer>
+    <span>BobiLIVE · Player oficial de Kick</span>
+    <span><a href="https://kick.com" target="_blank">kick.com</a></span>
+  </footer>
+
+  <script>
+    const input = document.getElementById('channelInput');
+    const player = document.getElementById('kickPlayer');
+    const playerFrame = document.getElementById('playerFrame');
+    const emptyState = document.getElementById('emptyState');
+    const status = document.getElementById('status');
+    const chatArea = document.getElementById('chatArea');
+    const chatFrame = document.getElementById('kickChat');
+    const chatEmpty = document.getElementById('chatEmpty');
+
+    function loadChannel() {
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      let channel = raw
+        .replace(/^https?:\/\/(www\.)?kick\.com\//i, '')
+        .replace(/^@/, '')
+        .replace(/\/.*$/, '')
+        .trim();
+
+      if (!channel) return;
+
+      const playerUrl = `https://player.kick.com/${encodeURIComponent(channel)}?autoplay=true&allowfullscreen=true`;
+      player.src = playerUrl;
+      playerFrame.style.display = 'block';
+      emptyState.style.display = 'none';
+
+      const chatUrl = `https://kick.com/popout/${encodeURIComponent(channel)}/chat`;
+      chatFrame.src = chatUrl;
+      chatFrame.style.display = 'block';
+      chatEmpty.style.display = 'none';
+      chatArea.style.display = 'flex';
+
+      status.textContent = `Canal: ${channel}`;
+      history.replaceState(null, '', `?channel=${encodeURIComponent(channel)}`);
+      localStorage.setItem('bobilive_last_channel', channel);
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadChannel();
+    });
+
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('channel');
+      const fromStorage = localStorage.getItem('bobilive_last_channel');
+      const channel = fromUrl || fromStorage;
+
+      if (channel) {
+        input.value = channel;
+        loadChannel();
+      }
+    });
+  </script>
+</body>
+</html>
